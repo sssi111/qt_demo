@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package board;
+
+service AuthService {
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc Login(LoginRequest) returns (LoginResponse);
+}
+
+service BoardService {
+  rpc ListBoards(ListBoardsRequest) returns (ListBoardsResponse);
+  rpc CreateBoard(CreateBoardRequest) returns (CreateBoardResponse);
+  rpc GetBoardSnapshot(GetBoardSnapshotRequest) returns (BoardSnapshot);
+  rpc SubscribeBoard(SubscribeBoardRequest) returns (stream BoardEvent);
+}
+
+message GetBoardSnapshotRequest {
+  string board_id = 1;
+}
+
+message BoardSnapshot {
+  string board_id = 1;
+  uint64 board_version = 2;
+}
+
+message SubscribeBoardRequest {
+  string board_id = 1;
+  uint64 from_board_version = 2;
+}
+
+message Heartbeat {
+  int64 server_time_ms = 1;
+}
+
+message BoardEvent {
+  uint64 board_version = 1;
+  oneof payload {
+    Heartbeat heartbeat = 2;
+  }
+}
+
+message RegisterRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message RegisterResponse {
+  bool success = 1;
+  string message = 2;
+  string user_id = 3;
+  string auth_token = 4;
+}
+
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  bool success = 1;
+  string message = 2;
+  string user_id = 3;
+  string auth_token = 4;
+}
+
+message ListBoardsRequest {
+  string auth_token = 1;
+}
+
+message BoardInfo {
+  string board_id = 1;
+  string board_name = 2;
+  uint64 board_version = 3;
+  int64 created_at_ms = 4;
+}
+
+message ListBoardsResponse {
+  repeated BoardInfo boards = 1;
+}
+
+message CreateBoardRequest {
+  string auth_token = 1;
+  string board_name = 2;
+}
+
+message CreateBoardResponse {
+  bool success = 1;
+  string message = 2;
+  string board_id = 3;
+}
